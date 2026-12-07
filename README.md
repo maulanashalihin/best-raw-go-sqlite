@@ -67,6 +67,24 @@ Takeaway:
   Kemungkinan sisa overhead `net/http` + `database/sql` per-request di 3000 read,
   bukan pola arsitekturnya — write murni (§6) gap-nya cuma ~1.3x.
 
+## Driver: mattn vs modernc (diukur, kode 100% sama)
+
+Varian `modernc.org/sqlite v1.64.0` dijalankan dengan kode bench yang identik
+(hanya nama driver + import yang diganti), back-to-back di mesin yang sama:
+
+| Beban | modernc pool | mattn pool | modernc single/hybrid | mattn single/hybrid |
+|---|---|---|---|---|
+| Write 1x | ~12-16.7k rps | ~9.7-16.4k rps | ~45-47.6k rps | ~43-45k rps |
+| Write 5x | ~12.5-18k rps | ~11-17k rps | ~38-40k rps | ~38-41.7k rps |
+| Mixed 75/25 | ~33.6-40.8k rps | ~36k rps | ~52.6-54.8k rps | ~55.6k rps |
+
+Takeaway: **driver hampir tidak pengaruh (±10-15%, dalam noise run-to-run).**
+Lompatan 9.5k → 45k rps tempo hari murni dari hapus FTS + true single-writer +
+prepared statement — bukan dari ganti driver. `mattn` tetap dipakai di repo ini
+agar engine-nya sama persis dengan Rust (`rusqlite` = C SQLite), tapi untuk
+`fondasi` (yang pakai `modernc` demi cross-compile tanpa CGO) kabar baiknya:
+tidak ada penalti kecepatan yang berarti di beban ini.
+
 ## Kenapa dulu tidak fair (sudah diperbaiki)
 
 1. Skema lama `notes` + FTS5 + 3 trigger: tiap INSERT = 2x tulis + tokenize.
