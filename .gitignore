@@ -1,0 +1,21 @@
+# Binaries
+*.exe
+*.test
+/bin/
+/tmp/
+
+# SQLite runtime files (bench uses /tmp, tapi jaga-jaga)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Go
+go.work.sum
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
