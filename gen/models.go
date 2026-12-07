@@ -4,6 +4,12 @@
 
 package gen
 
+type Items struct {
+	ID   int64
+	Name string
+	Val  int64
+}
+
 type PoolItems struct {
 	ID   int64
 	Name string

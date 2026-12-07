@@ -9,6 +9,22 @@ import (
 	"context"
 )
 
+const createItem = `-- name: CreateItem :one
+INSERT INTO items(name, val) VALUES(?,?) RETURNING id
+`
+
+type CreateItemParams struct {
+	Name string
+	Val  int64
+}
+
+func (q *Queries) CreateItem(ctx context.Context, arg CreateItemParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, createItem, arg.Name, arg.Val)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const createPoolItem = `-- name: CreatePoolItem :one
 INSERT INTO pool_items(name, val) VALUES(?,?) RETURNING id
 `
@@ -37,4 +53,20 @@ type CreatePoolItem5Params struct {
 func (q *Queries) CreatePoolItem5(ctx context.Context, arg CreatePoolItem5Params) error {
 	_, err := q.db.ExecContext(ctx, createPoolItem5, arg.Name, arg.Val)
 	return err
+}
+
+const getItem = `-- name: GetItem :one
+SELECT name, val FROM items WHERE id=?
+`
+
+type GetItemRow struct {
+	Name string
+	Val  int64
+}
+
+func (q *Queries) GetItem(ctx context.Context, id int64) (GetItemRow, error) {
+	row := q.db.QueryRowContext(ctx, getItem, id)
+	var i GetItemRow
+	err := row.Scan(&i.Name, &i.Val)
+	return i, err
 }
